@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>حاسبة آسيا + تحويل دينار/دولار</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --text:#eef2ff;
+      --muted:#a9b4d6;
+      --border:rgba(255,255,255,.10);
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, "Noto Kufi Arabic", "Noto Sans Arabic", Arial, sans-serif;
+    }
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(900px 500px at 80% 10%, rgba(106,163,255,.18), transparent 60%),
+        radial-gradient(700px 400px at 10% 20%, rgba(74,222,128,.10), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .card{
+      width:min(560px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    h1{ margin:0 0 6px 0; font-size:22px; }
+    .sub{ margin:0 0 14px 0; color:var(--muted); font-size:13px; line-height:1.7; }
+    .sectionTitle{ margin:16px 0 8px; font-size:14px; font-weight:800; color: rgba(238,242,255,.85); }
+    label{ display:block; color:var(--muted); font-size:13px; margin:10px 0 8px; }
+    input{
+      width:100%;
+      box-sizing:border-box;
+      padding:12px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:rgba(17,26,51,.55);
+      color:var(--text);
+      font-size:15px;
+      outline:none;
+    }
+    input:focus{ border-color: rgba(106,163,255,.55); box-shadow: 0 0 0 4px rgba(106,163,255,.15); }
+    .result{
+      margin-top:14px;
+      padding:14px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:rgba(17,26,51,.35);
+    }
+    .k{ color:var(--muted); font-size:13px; margin-bottom:6px; }
+    .v{ font-size:26px; font-weight:800; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+    .mono{ font-family:var(--mono); }
+    .btns{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+    button{
+      cursor:pointer;
+      border-radius:12px;
+      border:1px solid var(--border);
+      padding:10px 14px;
+      background: rgba(106,163,255,.18);
+      color:var(--text);
+      font-weight:700;
+    }
+    button.secondary{ background: rgba(255,255,255,.06); font-weight:600; }
+    .note{ margin-top:10px; color:rgba(238,242,255,.55); font-size:12px; line-height:1.7; }
+    .mini{ font-size:12px; color: rgba(238,242,255,.55); margin-top:6px; line-height:1.7; }
+    .hr{ height:1px; background: var(--border); margin:18px 0; border-radius:999px; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+    .row label{ margin:0; cursor:pointer; }
+    .row input[type="radio"], .row input[type="checkbox"]{ width:auto; margin:0; accent-color:#6aa3ff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>حاسبة السعر بالآسيا</h1>
+    <p class="sub">اختر دينار أو دولار. إذا دولار، يتحول تلقائياً إلى دينار (سعر شراء افتراضي 1600) ثم يحسب الآسيا مع التقريب لأقرب 1000.</p>
+
+    <div class="row" style="margin-top:6px;">
+      <input type="radio" id="curIqd" name="cur" value="IQD" checked>
+      <label for="curIqd">دينار (IQD)</label>
+
+      <input type="radio" id="curUsd" name="cur" value="USD">
+      <label for="curUsd">دولار (USD)</label>
+    </div>
+
+    <label id="priceLabel" for="price">سعر المنتج (دينار عراقي)</label>
+    <input id="price" inputmode="numeric" placeholder="مثال: 25000" />
+
+    <div id="convertedBox" class="mini" style="display:none;">
+      يعادل: <span id="convertedIqd" class="mono">—</span> دينار
+    </div>
+
+    <div class="result">
+      <div class="k">المبلغ المطلوب بالآسيا</div>
+      <div class="v"><span id="asia" class="mono">—</span><small>آسيا</small></div>
+    </div>
+
+    <div class="btns">
+      <button id="copyAsia">نسخ الآسيا</button>
+      <button class="secondary" id="clearAll">تصفير</button>
+    </div>
+
+    <div class="note">مبني على: كل 100,000 آسيا = 90,000 دينار.</div>
+
+    <div class="hr"></div>
+
+    <div class="sectionTitle">تحويل الدينار إلى دولار</div>
+
+    <div class="row">
+      <input id="linkToProduct" type="checkbox" checked />
+      <label for="linkToProduct">اربط التحويل بسعر المنتج</label>
+    </div>
+
+    <label for="iqdUsd">المبلغ (دينار عراقي)</label>
+    <input id="iqdUsd" inputmode="numeric" placeholder="مثال: 25000" />
+
+    <label for="usdRate">سعر شراء الدولار (دينار لكل $1)</label>
+    <input id="usdRate" inputmode="numeric" value="1600" />
+
+    <div class="result">
+      <div class="k">المبلغ بالدولار</div>
+      <div class="v"><span id="usd" class="mono">—</span><small>$</small></div>
+    </div>
+
+    <div class="btns">
+      <button id="copyUsd">نسخ الدولار</button>
+    </div>
+
+    <div class="mini">إذا فعلت الربط: يتحدّث التحويل تلقائياً حسب سعر المنتج (دينار/دولار). إذا طفيته: تقدر تستخدم التحويل لوحده.</div>
+  </div>
+
+  <script>
+    const priceEl = document.getElementById("price");
+    const priceLabelEl = document.getElementById("priceLabel");
+    const asiaEl  = document.getElementById("asia");
+
+    const iqdUsdEl = document.getElementById("iqdUsd");
+    const usdRateEl = document.getElementById("usdRate");
+    const usdEl = document.getElementById("usd");
+    const linkEl = document.getElementById("linkToProduct");
+
+    const curIqdEl = document.getElementById("curIqd");
+    const curUsdEl = document.getElementById("curUsd");
+
+    const convertedBox = document.getElementById("convertedBox");
+    const convertedIqdEl = document.getElementById("convertedIqd");
+
+    const copyAsiaBtn = document.getElementById("copyAsia");
+    const copyUsdBtn = document.getElementById("copyUsd");
+    const clearAllBtn = document.getElementById("clearAll");
+
+    // 100,000 Asia = 90,000 IQD => 1 Asia = 0.9 IQD
+    const IQD_PER_ASIA = 90000 / 100000; // 0.9
+
+    function parseNum(v){
+      const cleaned = String(v ?? "").replace(/[^\d.]/g, "");
+      return cleaned ? Number(cleaned) : NaN;
+    }
+    function ceilTo1000(n){ return Math.ceil(n / 1000) * 1000; }
+    function fmtInt(n){ return Math.round(n).toLocaleString("en-US"); }
+    function fmtUsd(n){
+      if (!Number.isFinite(n)) return "—";
+      return (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getProductIQD(){
+      const val = parseNum(priceEl.value);
+      if (!Number.isFinite(val) || val <= 0) return NaN;
+
+      const rate = parseNum(usdRateEl.value);
+      const isUsd = curUsdEl.checked;
+
+      if (isUsd){
+        if (!Number.isFinite(rate) || rate <= 0) return NaN;
+        return val * rate; // USD -> IQD
+      }
+      return val; // IQD
+    }
+
+    function updateUIForCurrency(){
+      const isUsd = curUsdEl.checked;
+      priceLabelEl.textContent = isUsd ? "سعر المنتج (دولار)" : "سعر المنتج (دينار عراقي)";
+      priceEl.placeholder = isUsd ? "مثال: 20" : "مثال: 25000";
+      convertedBox.style.display = isUsd ? "block" : "none";
+    }
+
+    function updateAsia(){
+      const productIQD = getProductIQD();
+
+      if (curUsdEl.checked){
+        if (Number.isFinite(productIQD)) convertedIqdEl.textContent = fmtInt(productIQD);
+        else convertedIqdEl.textContent = "—";
+      }
+
+      if (!Number.isFinite(productIQD) || productIQD <= 0){
+        asiaEl.textContent = "—";
+        return;
+      }
+
+      const rawAsia = productIQD / IQD_PER_ASIA;
+      const asia = ceilTo1000(rawAsia);
+      asiaEl.textContent = fmtInt(asia);
+    }
+
+    function updateUsd(){
+      const iqd = parseNum(iqdUsdEl.value);
+      const rate = parseNum(usdRateEl.value);
+
+      if (!Number.isFinite(iqd) || iqd <= 0 || !Number.isFinite(rate) || rate <= 0){
+        usdEl.textContent = "—";
+        return;
+      }
+      usdEl.textContent = fmtUsd(iqd / rate);
+    }
+
+    function syncUsdFromProductIfLinked(){
+      if (!linkEl.checked) return;
+      const productIQD = getProductIQD();
+      iqdUsdEl.value = Number.isFinite(productIQD) ? String(Math.round(productIQD)) : "";
+    }
+
+    function updateAll(){
+      updateUIForCurrency();
+      updateAsia();
+      syncUsdFromProductIfLinked();
+      updateUsd();
+    }
+
+    // Events
+    priceEl.addEventListener("input", updateAll);
+    usdRateEl.addEventListener("input", updateAll);
+
+    curIqdEl.addEventListener("change", updateAll);
+    curUsdEl.addEventListener("change", updateAll);
+
+    linkEl.addEventListener("change", () => {
+      if (linkEl.checked) syncUsdFromProductIfLinked();
+      updateUsd();
+    });
+
+    iqdUsdEl.addEventListener("input", updateUsd);
+
+    // Copy
+    copyAsiaBtn.addEventListener("click", async () => {
+      const val = asiaEl.textContent;
+      if (!val || val === "—") return;
+      try{
+        await navigator.clipboard.writeText(val.replace(/,/g,""));
+        copyAsiaBtn.textContent = "تم ✅";
+        setTimeout(()=> copyAsiaBtn.textContent = "نسخ الآسيا", 800);
+      }catch{
+        alert("انسخ يدويًا: " + val);
+      }
+    });
+
+    copyUsdBtn.addEventListener("click", async () => {
+      const val = usdEl.textContent;
+      if (!val || val === "—") return;
+      try{
+        await navigator.clipboard.writeText(val.replace(/,/g,""));
+        copyUsdBtn.textContent = "تم ✅";
+        setTimeout(()=> copyUsdBtn.textContent = "نسخ الدولار", 800);
+      }catch{
+        alert("انسخ يدويًا: " + val);
+      }
+    });
+
+    // Reset
+    clearAllBtn.addEventListener("click", () => {
+      priceEl.value = "";
+      asiaEl.textContent = "—";
+      convertedIqdEl.textContent = "—";
+
+      if (linkEl.checked) iqdUsdEl.value = "";
+      usdEl.textContent = "—";
+      usdRateEl.value = "1600";
+
+      curIqdEl.checked = true;
+      updateAll();
+      priceEl.focus();
+    });
+
+    // Init
+    updateAll();
+  </script>
+</body>
+</html>
